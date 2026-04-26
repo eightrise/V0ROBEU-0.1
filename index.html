@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Orange Clicker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #FFA451 0%, #FF7A2F 100%);
+      font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Fredoka One', cursive, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Контейнер для падающих какашек (поверх всего) */
+    .poop-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2000;
+      overflow: hidden;
+    }
+
+    .poop {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      pointer-events: none;
+      animation: poopFall 1.2s ease-out forwards;
+    }
+
+    @keyframes poopFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(100px) rotate(180deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(300px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .clicker-container {
+      background: rgba(255, 241, 184, 0.95);
+      backdrop-filter: blur(3px);
+      border-radius: 80px;
+      padding: 1.8rem 2rem 2rem;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.25), inset 0 1px 4px rgba(255, 255, 200, 0.9);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      border: 3px solid #FFC107;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Две валюты в строку */
+    .balances-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      align-items: baseline;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+    }
+    .balance-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      background: #FFE1A0;
+      padding: 0.2rem 1rem;
+      border-radius: 60px;
+      box-shadow: inset 0 -1px 0 #FFB347, 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .balance-label {
+      font-weight: bold;
+      color: #B45200;
+      font-size: 1.2rem;
+    }
+    .balance-amount {
+      font-weight: 800;
+      color: #2C1A0A;
+      text-shadow: 1px 1px 0 #FFCF9A;
+      font-family: 'Fredoka One', monospace;
+    }
+    .money-amount {
+      font-size: 2rem;
+    }
+    .diamond-amount {
+      font-size: 1.3rem;
+    }
+
+    /* Аватар */
+    .avatar-button {
+      display: flex;
+      justify-content: center;
+      margin: 0.5rem 0;
+      cursor: pointer;
+      position: relative;
+    }
+    .clicker-image {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 8px solid #FFCB77;
+      box-shadow: 0 14px 0 #B45F1B, 0 10px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.06s linear;
+      cursor: pointer;
+      background: #FFB347;
+    }
+    .clicker-image:active {
+      transform: scale(0.94);
+      box-shadow: 0 5px 0 #B45F1B;
+    }
+
+    /* Блок с кнопкой какашек и кружком */
+    .poop-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .poop-button {
+      background: #8B5A2B;
+      border: none;
+      border-radius: 60px;
+      padding: 8px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 5px 0 #4A2A0A;
+      transition: 0.05s linear;
+    }
+    .poop-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4A2A0A;
+    }
+    .poop-button img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .poop-button span {
+      font-weight: bold;
+      color: #FFE1A0;
+      font-size: 1.2rem;
+    }
+    .poop-count-circle {
+      background: #FF7A2F;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.3rem;
+      color: #2C1A0A;
+      border: 3px solid #FFD966;
+      box-shadow: 0 3px 0 #9B4A0C;
+    }
+
+    .shop-button {
+      margin-top: 1rem;
+      background: #FFB347;
+      border: none;
+      font-size: 1.4rem;
+      font-weight: bold;
+      font-family: inherit;
+      padding: 0.7rem 1.8rem;
+      border-radius: 60px;
+      cursor: pointer;
+      color: #422000;
+      box-shadow: 0 6px 0 #9B4A0C;
+      border: 2px solid #FFDF90;
+      width: 100%;
+      max-width: 240px;
+    }
+    .shop-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9B4A0C;
+    }
+
+    /* Модальное окно */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #FFF2DA;
+      border-radius: 70px;
+      max-width: 500px;
+      width: 90%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.4);
+      border: 4px solid #FFB347;
+      animation: bounceIn 0.2s ease-out;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 1rem;
+      border-bottom: 3px dashed #FFB347;
+      padding-bottom: 0.6rem;
+    }
+    .modal-header h2 {
+      font-size: 2rem;
+      color: #6B2E00;
+      margin: 0;
+    }
+    .close-button {
+      background: #FF7A2F;
+      border: none;
+      padding: 0.3rem 1rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #924B0C;
+    }
+    .close-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #924B0C;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0 1.2rem;
+      justify-content: center;
+    }
+    .tab-button {
+      background: #FFD59E;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #5A2A00;
+      transition: 0.1s;
+    }
+    .tab-button.active {
+      background: #FF9F40;
+      color: #2D1700;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .tab-content {
+      display: none;
+      padding: 0.5rem 0;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Карточки улучшений и приколов */
+    .upgrade-item, .joke-item {
+      background: #FFE9C4;
+      border-radius: 40px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      text-align: left;
+      border: 2px solid #FFC164;
+    }
+    .upgrade-info, .joke-info {
+      margin-bottom: 0.5rem;
+    }
+    .upgrade-name, .joke-name {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #592D00;
+      display: block;
+    }
+    .upgrade-desc, .joke-desc {
+      font-size: 0.8rem;
+      color: #9B5E1A;
+    }
+    .upgrade-control, .joke-control {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0.5rem 0;
+    }
+    .upgrade-price, .joke-price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: #AD5E1A;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      color: #FFE1A0;
+    }
+    .buy-button {
+      background: #FC9E2F;
+      border: none;
+      padding: 0.4rem 1.2rem;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #8A3F0A;
+    }
+    .buy-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8A3F0A;
+    }
+    .upgrade-stats {
+      font-size: 0.85rem;
+      color: #6D3D0C;
+      text-align: right;
+    }
+    .placeholder-message {
+      background: #FFE5B5;
+      padding: 2rem;
+      border-radius: 50px;
+      color: #8B4A1C;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+      border: 2px dotted #FF914D;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pop {
+      0% { transform: scale(1); opacity: 0.9; }
+      70% { transform: scale(1.08); text-shadow: 3px 3px 0 #FFCF9A; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .number-pop {
+      animation: pop 0.18s ease-out;
+    }
+
+    @media (max-width: 550px) {
+      .clicker-container { padding: 1.2rem; }
+      .money-amount { font-size: 1.6rem; }
+      .diamond-amount { font-size: 1.1rem; }
+      .balance-label { font-size: 1rem; }
+      .balances-row { gap: 0.8rem; }
+      .clicker-image { width: 150px; height: 150px; border-width: 6px; }
+      .shop-button { font-size: 1.2rem; max-width: 200px; }
+      .poop-count-circle { width: 40px; height: 40px; font-size: 1rem; }
+      .poop-button img { width: 24px; height: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="clicker-container">
+    <div class="balances-row">
+      <div class="balance-item">
+        <span class="balance-label">Деньги:</span>
+        <span class="balance-amount money-amount" id="moneyDisplay">0</span>
+      </div>
+      <div class="balance-item">
+        <span class="balance-label">Алмазы:</span>
+        <span class="balance-amount diamond-amount" id="diamondsDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="avatar-button">
+      <img id="clickerAvatar" class="clicker-image" src="pfp.png" alt="Кликер">
+    </div>
+
+    <!-- Блок с кнопкой какашек и кружком количества -->
+    <div class="poop-action">
+      <button id="poopButton" class="poop-button">
+        <img src="govno.png" alt="какашка" id="poopIcon">
+        <span>Какашки</span>
+      </button>
+      <div class="poop-count-circle" id="poopCountDisplay">0</div>
+    </div>
+
+    <button id="shopButton" class="shop-button">Магазин</button>
+  </div>
+
+  <!-- Контейнер для летающих какашек -->
+  <div id="poopContainer" class="poop-container"></div>
+
+  <!-- Модальное окно магазина -->
+  <div id="shopModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Магазин</h2>
+        <button id="closeShopButton" class="close-button">Выйти</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-button active" data-tab="upgrades">Улучшения</button>
+        <button class="tab-button" data-tab="jokes">Приколы</button>
+        <button class="tab-button" data-tab="skins">Скины</button>
+      </div>
+      <div class="modal-body">
+        <div id="upgradesTab" class="tab-content active">
+          <div class="upgrade-item">
+            <div class="upgrade-info">
+              <span class="upgrade-name">+1 к клику</span>
+              <span class="upgrade-desc">Каждый клик приносит на 1 монету больше</span>
+            </div>
+            <div class="upgrade-control">
+              <span class="upgrade-price" id="clickUpgradePrice">300</span>
+              <button class="buy-button" id="buyClickUpgrade">Купить</button>
+            </div>
+            <div class="upgrade-stats">Уровень: <span id="clickUpgradeLevel">0</span> ( +<span id="clickBonus">0</span> за клик )</div>
+          </div>
+          <div class="upgrade-item">
+            <div class="upgrade-info">
+              <span class="upgrade-name">+1 монета в секунду</span>
+              <span class="upgrade-desc">Пассивный доход каждую секунду</span>
+            </div>
+            <div class="upgrade-control">
+              <span class="upgrade-price" id="incomeUpgradePrice">150</span>
+              <button class="buy-button" id="buyIncomeUpgrade">Купить</button>
+            </div>
+            <div class="upgrade-stats">Уровень: <span id="incomeUpgradeLevel">0</span> ( +<span id="incomeBonus">0</span> в сек )</div>
+          </div>
+        </div>
+        <div id="jokesTab" class="tab-content">
+          <!-- Прикол "Какашки" -->
+          <div class="joke-item">
+            <div class="joke-info">
+              <span class="joke-name">Какашки</span>
+              <span class="joke-desc">Весёлые какашки летают по экрану при нажатии на кнопку</span>
+            </div>
+            <div class="joke-control">
+              <span class="joke-price" id="poopJokePrice">1000</span>
+              <button class="buy-button" id="buyPoopJoke">Купить</button>
+            </div>
+          </div>
+        </div>
+        <div id="skinsTab" class="tab-content">
+          <div class="placeholder-message">Скины появятся позже</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM элементы
+      const moneyDisplay = document.getElementById('moneyDisplay');
+      const diamondsDisplay = document.getElementById('diamondsDisplay');
+      const avatar = document.getElementById('clickerAvatar');
+      const shopButton = document.getElementById('shopButton');
+      const shopModal = document.getElementById('shopModal');
+      const closeShopButton = document.getElementById('closeShopButton');
+      const poopButton = document.getElementById('poopButton');
+      const poopCountDisplay = document.getElementById('poopCountDisplay');
+      const buyPoopJokeBtn = document.getElementById('buyPoopJoke');
+      const poopJokePriceSpan = document.getElementById('poopJokePrice');
+      
+      // Улучшения
+      const clickUpgradePriceSpan = document.getElementById('clickUpgradePrice');
+      const clickUpgradeLevelSpan = document.getElementById('clickUpgradeLevel');
+      const clickBonusSpan = document.getElementById('clickBonus');
+      const buyClickUpgradeBtn = document.getElementById('buyClickUpgrade');
+      const incomeUpgradePriceSpan = document.getElementById('incomeUpgradePrice');
+      const incomeUpgradeLevelSpan = document.getElementById('incomeUpgradeLevel');
+      const incomeBonusSpan = document.getElementById('incomeBonus');
+      const buyIncomeUpgradeBtn = document.getElementById('buyIncomeUpgrade');
+
+      // Вкладки
+      const tabButtons = document.querySelectorAll('.tab-button');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      // Хранилище
+      const STORAGE_MONEY = 'clickerMoney';
+      const STORAGE_DIAMONDS = 'clickerDiamonds';
+      const STORAGE_CLICK_UPGRADE = 'clickUpgradeLevel';
+      const STORAGE_INCOME_UPGRADE = 'incomeUpgradeLevel';
+      const STORAGE_POOP_COUNT = 'poopCount';
+
+      let money = 0;
+      let diamonds = 0;
+      let clickUpgradeLevel = 0;
+      let incomeUpgradeLevel = 0;
+      let poopCount = 0;        // количество купленных "какашек"
+      const POOP_PRICE = 1000;   // фикс цена
+
+      // Функции цен (прогрессивные)
+      function getClickUpgradePrice() {
+        let extra = Math.floor(clickUpgradeLevel * clickUpgradeLevel / 12);
+        return 300 + (clickUpgradeLevel * 30) + extra;
+      }
+      function getIncomeUpgradePrice() {
+        let extra = Math.floor(incomeUpgradeLevel * incomeUpgradeLevel / 15);
+        return 150 + (incomeUpgradeLevel * 15) + extra;
+      }
+      function getClickPower() {
+        return 1 + clickUpgradeLevel;
+      }
+
+      // Форматирование
+      function formatNumber(num) {
+        return num.toLocaleString('en-US');
+      }
+
+      // Обновление UI
+      function updateUI() {
+        moneyDisplay.textContent = formatNumber(money);
+        diamondsDisplay.textContent = formatNumber(diamonds);
+        poopCountDisplay.textContent = poopCount;
+        poopJokePriceSpan.textContent = formatNumber(POOP_PRICE);
+        
+        clickUpgradeLevelSpan.textContent = clickUpgradeLevel;
+        clickBonusSpan.textContent = clickUpgradeLevel;
+        clickUpgradePriceSpan.textContent = formatNumber(getClickUpgradePrice());
+        
+        incomeUpgradeLevelSpan.textContent = incomeUpgradeLevel;
+        incomeBonusSpan.textContent = incomeUpgradeLevel;
+        incomeUpgradePriceSpan.textContent = formatNumber(getIncomeUpgradePrice());
+
+        moneyDisplay.classList.add('number-pop');
+        setTimeout(() => moneyDisplay.classList.remove('number-pop'), 180);
+      }
+
+      function saveToStorage() {
+        localStorage.setItem(STORAGE_MONEY, money.toString());
+        localStorage.setItem(STORAGE_DIAMONDS, diamonds.toString());
+        localStorage.setItem(STORAGE_CLICK_UPGRADE, clickUpgradeLevel.toString());
+        localStorage.setItem(STORAGE_INCOME_UPGRADE, incomeUpgradeLevel.toString());
+        localStorage.setItem(STORAGE_POOP_COUNT, poopCount.toString());
+      }
+
+      function loadFromStorage() {
+        money = parseInt(localStorage.getItem(STORAGE_MONEY)) || 0;
+        diamonds = parseInt(localStorage.getItem(STORAGE_DIAMONDS)) || 0;
+        clickUpgradeLevel = parseInt(localStorage.getItem(STORAGE_CLICK_UPGRADE)) || 0;
+        incomeUpgradeLevel = parseInt(localStorage.getItem(STORAGE_INCOME_UPGRADE)) || 0;
+        poopCount = parseInt(localStorage.getItem(STORAGE_POOP_COUNT)) || 0;
+      }
+
+      function addMoney(amount) {
+        if (amount > 0) {
+          money += amount;
+          updateUI();
+          saveToStorage();
+        }
+      }
+      function spendMoney(amount) {
+        if (money >= amount) {
+          money -= amount;
+          updateUI();
+          saveToStorage();
+          return true;
+        }
+        return false;
+      }
+      function addDiamonds(amount) {
+        diamonds += amount;
+        updateUI();
+        saveToStorage();
+      }
+
+      // Покупка какашек (прикол)
+      function buyPoop() {
+        if (spendMoney(POOP_PRICE)) {
+          poopCount++;
+          updateUI();
+          saveToStorage();
+          return true;
+        }
+        return false;
+      }
+
+      // Эффект "какашки" при нажатии на кнопку
+      function spawnPoops() {
+        const container = document.getElementById('poopContainer');
+        const poopIconSrc = document.getElementById('poopIcon').src; // берём реальный путь к govno.png
+        const numberOfPoops = 100;
+        for (let i = 0; i < numberOfPoops; i++) {
+          const poop = document.createElement('div');
+          poop.className = 'poop';
+          // Случайная позиция по ширине экрана и небольшой разброс по высоте
+          const left = Math.random() * 100;
+          const top = Math.random() * 80; // от 0% до 80% высоты окна
+          poop.style.left = left + '%';
+          poop.style.top = top + '%';
+          poop.style.backgroundImage = `url(${poopIconSrc})`;
+          poop.style.width = `${200 + Math.random() * 40}px`;
+          poop.style.height = `${200 + Math.random() * 40}px`;
+          container.appendChild(poop);
+          // Удаляем после анимации
+          setTimeout(() => {
+            poop.remove();
+          }, 1200);
+        }
+      }
+
+      // Клик по аватарке
+      function onAvatarClick() {
+        addMoney(getClickPower());
+        avatar.style.transform = 'scale(0.96)';
+        setTimeout(() => { avatar.style.transform = ''; }, 90);
+      }
+
+      // Покупки улучшений
+      function buyClickUpgrade() {
+        const price = getClickUpgradePrice();
+        if (spendMoney(price)) {
+          clickUpgradeLevel++;
+          updateUI();
+          saveToStorage();
+        }
+      }
+      function buyIncomeUpgrade() {
+        const price = getIncomeUpgradePrice();
+        if (spendMoney(price)) {
+          incomeUpgradeLevel++;
+          updateUI();
+          saveToStorage();
+          restartPassiveIncome();
+        }
+      }
+
+      // Пассивный доход
+      let passiveInterval = null;
+      function givePassiveIncome() {
+        if (incomeUpgradeLevel > 0) addMoney(incomeUpgradeLevel);
+      }
+      function restartPassiveIncome() {
+        if (passiveInterval) clearInterval(passiveInterval);
+        passiveInterval = setInterval(givePassiveIncome, 1000);
+      }
+
+      // Магазин модалка
+      function openShopModal() { shopModal.style.display = 'flex'; }
+      function closeShopModal() { shopModal.style.display = 'none'; }
+      function handleOutsideClick(e) { if (e.target === shopModal) closeShopModal(); }
+
+      // Вкладки
+      function setupTabs() {
+        tabButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            tabButtons.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(tc => tc.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`${tabId}Tab`).classList.add('active');
+          });
+        });
+      }
+
+      // Запасная картинка для аватара
+      function setupImageFallback() {
+        avatar.onerror = () => {
+          const fallbackSVG = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='100' fill='%23FFA040' /%3E%3Ccircle cx='70' cy='80' r='12' fill='%234B2F14' /%3E%3Ccircle cx='130' cy='80' r='12' fill='%234B2F14' /%3E%3Cpath d='M70 135 Q100 160 130 135' stroke='%238B4513' stroke-width='8' fill='none' stroke-linecap='round' /%3E%3Crect x='85' y='105' width='30' height='22' fill='%23FFE0B5' rx='8' /%3E%3Ccircle cx='100' cy='115' r='6' fill='%23A5672E' /%3E%3Cpath d='M45 45 L65 30 L80 45' fill='%23FFD966' stroke='%238B5A2B' stroke-width='3' /%3E%3Cpath d='M155 45 L135 30 L120 45' fill='%23FFD966' stroke='%238B5A2B' stroke-width='3' /%3E%3C/svg%3E`;
+          avatar.src = fallbackSVG;
+          avatar.onerror = null;
+        };
+        // Также для иконки какашки, если govno.png нет – fallback не критичен, просто не будет картинки
+        const poopIcon = document.getElementById('poopIcon');
+        poopIcon.onerror = () => {
+          poopIcon.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="45" fill="%238B4513"/%3E%3C/svg%3E';
+        };
+      }
+
+      function initEventListeners() {
+        avatar.addEventListener('click', onAvatarClick);
+        shopButton.addEventListener('click', openShopModal);
+        closeShopButton.addEventListener('click', closeShopModal);
+        window.addEventListener('click', handleOutsideClick);
+        buyClickUpgradeBtn.addEventListener('click', buyClickUpgrade);
+        buyIncomeUpgradeBtn.addEventListener('click', buyIncomeUpgrade);
+        buyPoopJokeBtn.addEventListener('click', buyPoop);
+        poopButton.addEventListener('click', () => {
+        if (poopCount > 0) {
+          spawnPoops();
+          poopCount--;
+          updateUI();
+          saveToStorage();
+          }
+        });
+      }
+
+      function init() {
+        loadFromStorage();
+        updateUI();
+        setupImageFallback();
+        initEventListeners();
+        setupTabs();
+        restartPassiveIncome();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
